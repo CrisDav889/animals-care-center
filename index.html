@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html class="light" lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Animals Care Center - Cuidado Profesional</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#63b38e",
+                        secondary: "#f39c12",
+                        "background-light": "#e0e5ec",
+                        "background-dark": "#1a1d23",
+                    },
+                    fontFamily: {
+                        display: ["Outfit", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "20px",
+                    },
+                    boxShadow: {
+                        'neu-light': '9px 9px 16px rgb(163, 177, 198, 0.6), -9px -9px 16px rgba(255, 255, 255, 0.5)',
+                        'neu-light-inset': 'inset 6px 6px 12px rgb(163, 177, 198, 0.5), inset -6px -6px 12px rgba(255, 255, 255, 0.5)',
+                        'neu-dark': '9px 9px 16px rgb(0, 0, 0, 0.4), -9px -9px 16px rgba(255, 255, 255, 0.05)',
+                        'neu-dark-inset': 'inset 6px 6px 12px rgb(0, 0, 0, 0.4), inset -6px -6px 12px rgba(255, 255, 255, 0.05)',
+                    }
+                },
+            },
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .neu-flat { @apply shadow-neu-light dark:shadow-neu-dark; }
+        .neu-inset { @apply shadow-neu-light-inset dark:shadow-neu-dark-inset; }
+        .neu-button { transition: all 0.2s ease-in-out; }
+        .neu-button:active { @apply neu-inset; transform: scale(0.98); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #63b38e; border-radius: 10px; }
+
+        .modal-enter { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-700 dark:text-slate-300 min-h-screen">
+
+    <!-- Notificaciones In-App -->
+    <div id="notification" class="fixed top-24 right-6 z-[100] transform translate-x-full transition-transform duration-300">
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-xl border-l-4 border-primary flex items-center gap-3">
+            <span class="material-icons-round text-primary">check_circle</span>
+            <p id="notification-text" class="font-medium"></p>
+        </div>
+    </div>
+
+    <!-- Navegación -->
+    <nav class="fixed top-0 w-full z-50 px-4 md:px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md rounded-full px-6 md:px-8 py-3 neu-flat">
+            <div class="flex items-center gap-2">
+                <img alt="Logo" style="border-radius: 20px;" class="h-8 md:h-10 w-auto" src="animalscarecenter.jpg" />
+            </div>
+            
+            <!-- Desktop Menu -->
+            <div class="hidden lg:flex items-center gap-8 font-medium">
+                <a class="hover:text-primary transition-colors" href="#">Inicio</a>
+                <a class="hover:text-primary transition-colors" href="#servicios">Servicios</a>
+                <a class="hover:text-primary transition-colors" href="#nosotros">Nosotros</a>
+                <a class="text-secondary font-bold hover:opacity-80 transition-opacity flex items-center gap-1" href="tel:+15551234567">
+                    <span class="material-icons-round text-sm">emergency</span> Emergencias
+                </a>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button class="p-2 rounded-full neu-flat neu-button flex items-center justify-center" onclick="toggleDarkMode()">
+                    <span class="material-icons-round dark:hidden">dark_mode</span>
+                    <span class="material-icons-round hidden dark:block text-yellow-400">light_mode</span>
+                </button>
+                <button onclick="openBooking()" class="bg-primary text-white px-4 md:px-6 py-2 rounded-full font-semibold shadow-lg hover:opacity-90 transition-all neu-button text-sm md:text-base">
+                    Agendar Cita
+                </button>
+                <!-- Mobile Burger -->
+                <button class="lg:hidden p-2 text-slate-600 dark:text-slate-300" onclick="toggleMobileMenu()">
+                    <span class="material-icons-round">menu</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Menú Móvil Lateral -->
+    <div id="mobile-menu" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="absolute right-0 top-0 h-full w-64 bg-background-light dark:bg-background-dark p-8 shadow-2xl flex flex-col gap-6">
+            <button class="self-end" onclick="toggleMobileMenu()">
+                <span class="material-icons-round">close</span>
+            </button>
+            <a class="text-xl font-bold" href="#" onclick="toggleMobileMenu()">Inicio</a>
+            <a class="text-xl font-bold" href="#servicios" onclick="toggleMobileMenu()">Servicios</a>
+            <a class="text-xl font-bold" href="#nosotros" onclick="toggleMobileMenu()">Nosotros</a>
+            <hr class="border-slate-300 dark:border-slate-700">
+            <a class="text-secondary font-bold flex items-center gap-2" href="tel:+15551234567">
+                <span class="material-icons-round">phone</span> Emergencias
+            </a>
+        </div>
+    </div>
+
+    <!-- Modal de Reserva (Stepper) -->
+    <div id="booking-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-background-light dark:bg-background-dark w-full max-w-lg rounded-[40px] p-8 md:p-10 neu-flat modal-enter relative">
+            <button onclick="closeBooking()" class="absolute top-6 right-6 p-2 rounded-full neu-flat neu-button">
+                <span class="material-icons-round">close</span>
+            </button>
+            
+            <div id="booking-step-1">
+                <h2 class="text-3xl font-bold mb-2">Reserva tu cita</h2>
+                <p class="opacity-60 mb-8">Selecciona el tipo de mascota y servicio.</p>
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <button class="p-4 rounded-3xl neu-flat bg-white dark:bg-slate-800 border-2 border-transparent hover:border-primary transition-all flex flex-col items-center gap-2 group pet-select" onclick="selectPet(this, 'Perro')">
+                        <span class="material-icons-round text-3xl opacity-40 group-hover:text-primary group-hover:opacity-100">pets</span>
+                        <span class="font-bold">Perro</span>
+                    </button>
+                    <button class="p-4 rounded-3xl neu-flat bg-white dark:bg-slate-800 border-2 border-transparent hover:border-primary transition-all flex flex-col items-center gap-2 group pet-select" onclick="selectPet(this, 'Gato')">
+                        <span class="material-icons-round text-3xl opacity-40 group-hover:text-primary group-hover:opacity-100">pets</span>
+                        <span class="font-bold">Gato</span>
+                    </button>
+                </div>
+                <div class="mb-8">
+                    <label class="block text-sm font-bold mb-2 ml-2">Servicio Requerido</label>
+                    <select id="service-select" class="w-full bg-white dark:bg-slate-800 p-4 rounded-2xl border-none focus:ring-2 focus:ring-primary shadow-inner">
+                        <option value="consulta">Consulta General</option>
+                        <option value="vacunacion">Vacunación</option>
+                        <option value="cirugia">Cirugía</option>
+                        <option value="estetica">Estética / Peluquería</option>
+                    </select>
+                </div>
+                <button onclick="nextStep(2)" class="w-full bg-primary text-white py-4 rounded-2xl font-bold shadow-lg hover:opacity-90 neu-button">Continuar</button>
+            </div>
+
+            <div id="booking-step-2" class="hidden">
+                <h2 class="text-3xl font-bold mb-6">Tus Datos</h2>
+                <div class="space-y-4 mb-8">
+                    <input type="text" id="owner-name" placeholder="Nombre completo" class="w-full bg-white dark:bg-slate-800 p-4 rounded-2xl border-none focus:ring-2 focus:ring-primary">
+                    <input type="tel" id="owner-phone" placeholder="Teléfono de contacto" class="w-full bg-white dark:bg-slate-800 p-4 rounded-2xl border-none focus:ring-2 focus:ring-primary">
+                    <input type="date" id="booking-date" class="w-full bg-white dark:bg-slate-800 p-4 rounded-2xl border-none focus:ring-2 focus:ring-primary">
+                </div>
+                <div class="flex gap-4">
+                    <button onclick="nextStep(1)" class="flex-1 bg-slate-200 dark:bg-slate-700 py-4 rounded-2xl font-bold">Atrás</button>
+                    <button onclick="submitBooking()" class="flex-[2] bg-primary text-white py-4 rounded-2xl font-bold shadow-lg hover:opacity-90 neu-button">Confirmar Cita</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main class="pt-32 pb-20 px-6">
+        <div class="max-w-7xl mx-auto">
+            
+            <!-- Hero Section -->
+            <div class="text-center mb-16">
+                <div class="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full mb-6 font-bold text-sm">
+                    <span class="relative flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                    </span>
+                    Abierto Ahora
+                </div>
+                <h1 class="text-4xl md:text-7xl font-bold mb-6 text-slate-800 dark:text-slate-100 leading-tight">
+                    Cuidado Profesional para tus <br />
+                    <span class="text-primary">Mejores Amigos</span>
+                </h1>
+                <p class="text-lg md:text-xl max-w-2xl mx-auto opacity-80 mb-10">
+                    Atención médica de vanguardia con el amor y respeto que tus mascotas merecen.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <button onclick="openBooking()" class="bg-primary text-white px-8 py-4 rounded-full font-bold shadow-xl flex items-center justify-center gap-2 hover:scale-105 transition-transform">
+                        <span class="material-icons-round">calendar_today</span> Agendar Cita
+                    </button>
+                    <a href="tel:+15551234567" class="bg-white dark:bg-slate-800 px-8 py-4 rounded-full font-bold shadow-lg flex items-center justify-center gap-2 hover:scale-105 transition-transform">
+                        <span class="material-icons-round text-secondary">phone</span> +1 (555) 123-4567
+                    </a>
+                </div>
+            </div>
+
+            <!-- Info Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
+                <div class="p-8 rounded-3xl neu-flat bg-background-light dark:bg-background-dark group hover:neu-inset transition-all">
+                    <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 text-primary">
+                        <span class="material-icons-round">schedule</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Horarios</h3>
+                    <p class="opacity-70">Lun - Vie: 9:00 - 20:00</p>
+                    <p class="opacity-70">Sábados: 10:00 - 14:00</p>
+                </div>
+                <div class="p-8 rounded-3xl neu-flat bg-background-light dark:bg-background-dark group border-2 border-transparent hover:border-secondary/20 transition-all">
+                    <div class="w-12 h-12 bg-secondary/10 rounded-2xl flex items-center justify-center mb-6 text-secondary animate-pulse">
+                        <span class="material-icons-round">emergency</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Urgencias 24h</h3>
+                    <p class="text-2xl font-bold text-secondary tracking-tight">+1 (555) 123-4567</p>
+                    <p class="opacity-70 mt-2">Llámanos en cualquier momento.</p>
+                </div>
+                <div class="p-8 rounded-3xl neu-flat bg-background-light dark:bg-background-dark group hover:neu-inset transition-all">
+                    <div class="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-6 text-blue-500">
+                        <span class="material-icons-round">place</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Ubicación</h3>
+                    <p class="opacity-70">Calle Principal 123, Ciudad Veterinaria</p>
+                    <button class="mt-4 text-blue-500 font-bold flex items-center gap-1 text-sm">
+                        Abrir Maps <span class="material-icons-round text-xs">open_in_new</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sección Servicios Interactiva -->
+            <section class="scroll-mt-32" id="servicios">
+                <div class="flex flex-col md:flex-row items-end justify-between mb-12 gap-6">
+                    <div class="max-w-xl">
+                        <span class="text-primary font-bold tracking-widest uppercase text-sm">Portafolio Médico</span>
+                        <h2 class="text-4xl font-bold mt-2">Nuestros Servicios</h2>
+                    </div>
+                    <!-- Filtros de servicio -->
+                    <div class="flex gap-2 bg-slate-200 dark:bg-slate-800 p-1.5 rounded-full shadow-inner overflow-x-auto max-w-full no-scrollbar">
+                        <button onclick="filterServices('all')" class="service-filter active-filter bg-primary text-white px-6 py-2 rounded-full text-sm font-bold whitespace-nowrap">Todos</button>
+                        <button onclick="filterServices('medicina')" class="service-filter px-6 py-2 rounded-full text-sm font-bold whitespace-nowrap">Médicos</button>
+                        <button onclick="filterServices('bienestar')" class="service-filter px-6 py-2 rounded-full text-sm font-bold whitespace-nowrap">Bienestar</button>
+                    </div>
+                </div>
+
+                <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Consulta -->
+                    <div data-cat="medicina" class="service-card p-8 rounded-3xl neu-flat bg-background-light dark:bg-background-dark flex flex-col items-center text-center group cursor-pointer hover:neu-inset transition-all">
+                        <div class="w-20 h-20 rounded-full neu-flat flex items-center justify-center mb-6 bg-background-light dark:bg-background-dark group-hover:scale-95 transition-transform">
+                            <span class="material-icons-round text-4xl text-primary">stethoscope</span>
+                        </div>
+                        <h4 class="text-xl font-bold mb-3">Consultas</h4>
+                        <p class="text-sm opacity-70 mb-6">Diagnóstico completo y seguimiento personalizado.</p>
+                        <button onclick="openBooking('Consulta')" class="text-primary font-bold text-sm underline opacity-0 group-hover:opacity-100 transition-opacity">Reservar ahora</button>
+                    </div>
+                    <!-- Vacunas -->
+                    <div data-cat="medicina" class="service-card p-8 rounded-3xl neu-flat bg-background-light dark:bg-background-dark flex flex-col items-center text-center group cursor-pointer hover:neu-inset transition-all">
+                        <div class="w-20 h-20 rounded-full neu-flat flex items-center justify-center mb-6 bg-background-light dark:bg-background-dark group-hover:scale-95 transition-transform">
+                            <span class="material-icons-round text-4xl text-secondary">vaccines</span>
+                        </div>
+                        <h4 class="text-xl font-bold mb-3">Vacunación</h4>
+                        <p class="text-sm opacity-70 mb-6">Planes preventivos para cada etapa de vida.</p>
+                        <button onclick="openBooking('Vacunación')" class="text-secondary font-bold text-sm underline opacity-0 group-hover:opacity-100 transition-opacity">Reservar ahora</button>
+                    </div>
+                    <!-- Cirugía -->
+                    <div data-cat="medicina" class="service-card p-8 rounded-3xl neu-flat bg-background-light dark:bg-background-dark flex flex-col items-center text-center group cursor-pointer hover:neu-inset transition-all">
+                        <div class="w-20 h-20 rounded-full neu-flat flex items-center justify-center mb-6 bg-background-light dark:bg-background-dark group-hover:scale-95 transition-transform">
+                            <span class="material-icons-round text-4xl text-primary">medical_services</span>
+                        </div>
+                        <h4 class="text-xl font-bold mb-3">Cirugía</h4>
+                        <p class="text-sm opacity-70 mb-6">Quirófano equipado y tecnología avanzada.</p>
+                        <button onclick="openBooking('Cirugía')" class="text-primary font-bold text-sm underline opacity-0 group-hover:opacity-100 transition-opacity">Reservar ahora</button>
+                    </div>
+                    <!-- Estética -->
+                    <div data-cat="bienestar" class="service-card p-8 rounded-3xl neu-flat bg-background-light dark:bg-background-dark flex flex-col items-center text-center group cursor-pointer hover:neu-inset transition-all">
+                        <div class="w-20 h-20 rounded-full neu-flat flex items-center justify-center mb-6 bg-background-light dark:bg-background-dark group-hover:scale-95 transition-transform">
+                            <span class="material-icons-round text-4xl text-secondary">content_cut</span>
+                        </div>
+                        <h4 class="text-xl font-bold mb-3">Peluquería</h4>
+                        <p class="text-sm opacity-70 mb-6">Estética profesional para que luzcan radiantes.</p>
+                        <button onclick="openBooking('Peluquería')" class="text-secondary font-bold text-sm underline opacity-0 group-hover:opacity-100 transition-opacity">Reservar ahora</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Testimonios / CTA -->
+            <section class="mt-32" id="nosotros">
+                <div class="p-10 md:p-16 rounded-[40px] bg-primary text-white flex flex-col md:flex-row items-center gap-12 overflow-hidden relative shadow-2xl">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32"></div>
+                    <div class="flex-1 relative z-10">
+                        <h2 class="text-4xl font-bold mb-8">¿Por qué confiar <br> en nosotros?</h2>
+                        <ul class="space-y-6">
+                            <li class="flex items-start gap-4">
+                                <div class="bg-white/20 p-2 rounded-xl"><span class="material-icons-round">verified</span></div>
+                                <div>
+                                    <p class="font-bold text-lg">Equipo Certificado</p>
+                                    <p class="text-white/80">Especialistas apasionados por la medicina animal.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-4">
+                                <div class="bg-white/20 p-2 rounded-xl"><span class="material-icons-round">biotech</span></div>
+                                <div>
+                                    <p class="font-bold text-lg">Tecnología Propia</p>
+                                    <p class="text-white/80">Rayos X y laboratorio clínico en el mismo centro.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="flex-1 w-full relative z-10">
+                        <div class="bg-white/15 backdrop-blur-xl p-8 rounded-[32px] border border-white/30 shadow-2xl">
+                            <div class="flex items-center gap-1 mb-4 text-secondary">
+                                <span class="material-icons-round">star</span><span class="material-icons-round">star</span><span class="material-icons-round">star</span><span class="material-icons-round">star</span><span class="material-icons-round">star</span>
+                            </div>
+                            <p class="text-lg italic mb-8 font-light leading-relaxed">"El trato es excepcional. Salvaron a mi perro Max en una emergencia nocturna. Eternamente agradecida."</p>
+                            <div class="flex items-center gap-4">
+                                <div class="w-14 h-14 rounded-full border-2 border-white/50 overflow-hidden shadow-lg">
+                                    <img alt="Usuario" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=150" />
+                                </div>
+                                <div>
+                                    <p class="font-bold">María González</p>
+                                    <p class="text-white/60 text-sm">Dueña de Max</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="mt-12 py-16 bg-slate-100 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <img style="border-radius: 20px;" alt="Logo" class="h-10 mb-6" src="animalscarecenter.jpg" />
+                    <p class="text-sm opacity-60 leading-relaxed">
+                        Cuidando de la salud de tus mascotas con pasión y profesionalismo desde 2008.
+                    </p>
+                </div>
+                <div>
+                    <h5 class="font-bold mb-6">Enlaces Rápidos</h5>
+                    <ul class="space-y-3 opacity-70 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="#">Nosotros</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#servicios">Servicios</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Equipo</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-bold mb-6">Legal</h5>
+                    <ul class="space-y-3 opacity-70 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="#">Privacidad</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Cookies</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-bold mb-6">Síguenos</h5>
+                    <div class="flex gap-4">
+                        <a class="w-12 h-12 rounded-2xl neu-flat flex items-center justify-center hover:text-primary transition-all" href="#">
+                            <span class="material-icons-round">facebook</span>
+                        </a>
+                        <a class="w-12 h-12 rounded-2xl neu-flat flex items-center justify-center hover:text-primary transition-all" href="#">
+                            <span class="material-icons-round">camera_alt</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4 opacity-50 text-xs text-center">
+                <p>© 2024 Animals Care Center. Todos los derechos reservados.</p>
+                <p>Uso exclusivo para demostración de usabilidad.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // State Management
+        let bookingData = {
+            petType: '',
+            service: '',
+            name: '',
+            phone: '',
+            date: ''
+        };
+
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            showNotification(
+                document.documentElement.classList.contains('dark') ? 'Modo oscuro activado' : 'Modo claro activado'
+            );
+        }
+
+        // Mobile Menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                setTimeout(() => menu.classList.add('opacity-100'), 10);
+            } else {
+                menu.classList.remove('opacity-100');
+                setTimeout(() => menu.classList.add('hidden'), 300);
+            }
+        }
+
+        // Booking System Logic
+        function openBooking(preSelectedService = '') {
+            document.getElementById('booking-modal').classList.remove('hidden');
+            if (preSelectedService) {
+                const select = document.getElementById('service-select');
+                for (let i = 0; i < select.options.length; i++) {
+                    if (select.options[i].text === preSelectedService) {
+                        select.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
+            nextStep(1);
+        }
+
+        function closeBooking() {
+            document.getElementById('booking-modal').classList.add('hidden');
+        }
+
+        function nextStep(step) {
+            document.getElementById('booking-step-1').classList.add('hidden');
+            document.getElementById('booking-step-2').classList.add('hidden');
+            document.getElementById(`booking-step-${step}`).classList.remove('hidden');
+        }
+
+        function selectPet(btn, type) {
+            document.querySelectorAll('.pet-select').forEach(b => {
+                b.classList.remove('border-primary', 'neu-inset');
+                b.classList.add('neu-flat');
+            });
+            btn.classList.add('border-primary', 'neu-inset');
+            btn.classList.remove('neu-flat');
+            bookingData.petType = type;
+        }
+
+        function submitBooking() {
+            const name = document.getElementById('owner-name').value;
+            const phone = document.getElementById('owner-phone').value;
+            const date = document.getElementById('booking-date').value;
+
+            if (!name || !phone || !date || !bookingData.petType) {
+                showNotification('Por favor completa todos los campos');
+                return;
+            }
+
+            // Simulación de envío
+            showNotification('¡Cita agendada con éxito! Nos vemos pronto.');
+            setTimeout(() => {
+                closeBooking();
+                // Reset form
+                document.getElementById('owner-name').value = '';
+                document.getElementById('owner-phone').value = '';
+                document.getElementById('booking-date').value = '';
+            }, 1000);
+        }
+
+        // Service Filtering
+        function filterServices(category) {
+            const cards = document.querySelectorAll('.service-card');
+            const buttons = document.querySelectorAll('.service-filter');
+
+            // Update UI buttons
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-primary', 'text-white', 'shadow-lg');
+                if (btn.innerText.toLowerCase() === category || (category === 'all' && btn.innerText === 'Todos')) {
+                    btn.classList.add('bg-primary', 'text-white', 'shadow-lg');
+                }
+            });
+
+            // Filter logic
+            cards.forEach(card => {
+                if (category === 'all' || card.getAttribute('data-cat') === category) {
+                    card.style.display = 'flex';
+                    card.style.opacity = '0';
+                    setTimeout(() => card.style.opacity = '1', 50);
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Custom Notification
+        function showNotification(text) {
+            const el = document.getElementById('notification');
+            const txt = document.getElementById('notification-text');
+            txt.innerText = text;
+            el.classList.remove('translate-x-full');
+            setTimeout(() => {
+                el.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('booking-modal');
+            if (event.target == modal) closeBooking();
+        }
+    </script>
+</body>
+
+</html>
